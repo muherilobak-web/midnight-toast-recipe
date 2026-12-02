@@ -24,3 +24,13 @@ Cara membuat:
 const outPath = process.env.OUTPUT_PATH || "/output/entry.txt";
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, recipe, "utf8");
+
+// Validasi: baca kembali dan pastikan file tertulis utuh sebelum selesai.
+// writeFileSync sudah throw bila gagal, tapi tulisan parsial yang diam-diam
+// lolos (mis. disk penuh) harus gagal keras, bukan mengirim resep setengah.
+const written = fs.readFileSync(outPath, "utf8");
+if (written !== recipe) {
+  throw new Error(
+    `entry.txt tidak tertulis utuh: ${written.length} dari ${recipe.length} karakter`
+  );
+}
